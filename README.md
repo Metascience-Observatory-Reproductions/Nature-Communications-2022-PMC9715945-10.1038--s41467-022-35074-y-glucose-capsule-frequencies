@@ -11,6 +11,10 @@
 
 Ernesto De la Paz, Nikhil Harsha Maganti, Alexander Trifonov, Itthipon Jeerapan, Kuldeep Mahato, Lu Yin, Thitaporn Sonsa-ard, Nicolas Ma, Won Jung, Ryan Burns, Amir Zarrinpar, Joseph Wang and Patrick P. Mercier, "A self-powered ingestible wireless biosensing system for real-time in situ monitoring of gastrointestinal tract metabolites", *Nature Communications* 13, article 7405 (2022). DOI: [10.1038/s41467-022-35074-y](https://doi.org/10.1038/s41467-022-35074-y). Europe PMC: [PMC9715945](https://europepmc.org/article/PMC/PMC9715945).
 
+## Important
+
+Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
+
 ## Dataset
 
 The values are in the source-data workbook (`41467_2022_35074_MOESM3_ESM.xlsx`): sheets "Fig. 4b", "Fig. 4c" and "Fig. 4d" (time, frequency in kHz, glucose in mM) and Supplementary Figs. 10–14 (the same frequency columns, plus filtered versions). The paper does not say any of these values were simulated or generated. `Nature-Communications-2022-PMC9715945-10.1038--s41467-022-35074-y-glucose-capsule-frequencies.csv` transcribes them.
@@ -207,7 +211,3 @@ cd rngdetect_replay_kit && python replay.py && octave --no-gui --quiet replay.m
 ```
 
 **Funding stated** (Acknowledgements). "This research was supported by the UCSD Center of Wearable Sensors (CWS). E.D. acknowledges support from UC MEXUS-CONACYT collaborative fellowship (2017–2022)."
-
-## Important
-
-Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
