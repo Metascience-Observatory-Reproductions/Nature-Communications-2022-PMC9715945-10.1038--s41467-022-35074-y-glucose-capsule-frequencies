@@ -260,6 +260,17 @@ ig = (r5(f) - 74.64) / 1.952;
 kf = abs(pubf - r5(f)) < 1e-9; ki = abs(pubi - r5(ig)) < 1e-9;
 nf = nf + numel(kf); okf = okf + nnz(kf); nig = nig + numel(ki); okig = okig + nnz(ki);
 fprintf('S25: %d of %d frequency cells reproduced; derived IGL %d of %d equal\n', nnz(kf), numel(kf), nnz(ki), numel(ki));
+% --- S26: Fig. 4b, 4b-i, rows 1323-1330, draws 10970-10977 (0-based); the head of the 100-row
+%     block that S03 overwrites and S04 ends (same row-to-draw offset as S04)
+pubf = [116.04018, 115.79018, 111.96429, 112.02567, 112.35938, 111.99219, 113.03906, 112.60268];
+pubi = [23.50519, 23.37764, 21.42566, 21.45697, 21.62723, 21.43989, 21.97401, 21.75137];
+u = stream(10971:10978);
+f = floor(104000 + -4000 * u + 0.5) / 896.0;
+f = f(:)';
+ig = (r5(f) - 69.97) / 1.96;
+kf = abs(pubf - r5(f)) < 1e-9; ki = abs(pubi - r5(ig)) < 1e-9;
+nf = nf + numel(kf); okf = okf + nnz(kf); nig = nig + numel(ki); okig = okig + nnz(ki);
+fprintf('S26: %d of %d frequency cells reproduced; derived IGL %d of %d equal\n', nnz(kf), numel(kf), nnz(ki), numel(ki));
 fprintf('%d of %d claimed cells reproduced exactly (%d frequency cells, %d derived IGL cells; %d further IGL cells not claimed).\n', okf + okig, okf + okig, okf, okig, nig - okig);
 if okf ~= nf || (nig - okig) ~= 13
   error('replay.m: unexpected result');

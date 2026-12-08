@@ -50,6 +50,9 @@ SEGMENTS = [
     ('S23', 'Fig. 4d', '4d', 'B', 'C', 3922, 3924, 891, 7000000, 200000, 93800.0),
     ('S24', 'Fig. 4d', '4d', 'B', 'C', 3925, 3961, 860, 7000000, 200000, 93800.0),
     ('S25', 'Fig. 4d', '4d', 'B', 'C', 3962, 3962, 895, 7000000, 200000, 93800.0),
+    # found later: the first 8 rows of a 100-row block (rows 1323-1422, draws 10970-11069) whose
+    # rows 1331-1380 S03 overwrites and whose rows 1381-1422 are S04 (same row-to-draw offset, +9647)
+    ('S26', 'Fig. 4b', '4b-i', 'B', 'Q', 1323, 1330, 10970, 104000, -4000, 896.0),
 ]
 
 # IGL = (printed frequency - f0) / k; f0 changes at one row in series 4b-iii: (first row, f0) pieces

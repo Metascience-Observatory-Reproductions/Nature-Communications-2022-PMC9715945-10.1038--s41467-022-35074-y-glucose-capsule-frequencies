@@ -2,10 +2,10 @@
 
 **Summary**
 
-- 4,966 of the 11,402 frequency values in Fig. 4b, 4c and 4d of the source data (the in situ pig recordings) are reproduced exactly by MATLAB's default stream (`rng('default')`, seed 5489, `rand`), in 25 blocks of the form `frequency = round(A + B·u)/G`. Supplementary Figs. 10–14 repeat the same columns.
-- A further 4,953 "IGL (mM)" cells in the same rows equal a fixed linear calibration of the printed frequency. The blocks are the flat, noisy stretches of the curves; the 6,436 frequency cells of the rising and falling stretches are not reproduced.
+- 4,974 of the 11,402 frequency values in Fig. 4b, 4c and 4d of the source data (the in situ pig recordings) are reproduced exactly by MATLAB's default stream (`rng('default')`, seed 5489, `rand`), in 26 blocks of the form `frequency = round(A + B·u)/G`. Supplementary Figs. 10–14 repeat the same columns.
+- A further 4,961 "IGL (mM)" cells in the same rows equal a fixed linear calibration of the printed frequency. The blocks are the flat, noisy stretches of the curves; the 6,428 frequency cells of the rising and falling stretches are not reproduced.
 - The paper presents these columns as device recordings from a porcine model ("Data obtained from the device was recorded every 5 s") and says nothing about simulated or generated values.
-- Each series' first block ends at t ≈ 30 min, the time of the glucose dose, and the same draws are reused across columns with different constants.
+- First blocks end at the 30-min dose. Between blocks run smooth curves with 3–40 times less noise, joined to the blocks' band edges; some blocks copy or overwrite others (section below).
 - Fig. 4c and 4d in the PDF plot these values point for point. Fig. 4b plots another version: the same plateaus, but shorter rises and the b-iii final plateau 1.85 kHz higher.
 
 ## Paper
@@ -18,13 +18,12 @@ Findings discussed in this README file are presented for informational purposes 
 
 ## Dataset
 
-The values are in the source-data workbook (`41467_2022_35074_MOESM3_ESM.xlsx`): sheets "Fig. 4b", "Fig. 4c" and "Fig. 4d" (time, frequency in kHz, glucose in mM) and Supplementary Figs. 10–14 (the same frequency columns, plus filtered versions). `Nature-Communications-2022-PMC9715945-10.1038--s41467-022-35074-y-glucose-capsule-frequencies.csv` transcribes them.
+Source-data workbook `41467_2022_35074_MOESM3_ESM.xlsx`, sheets "Fig. 4b" to "Fig. 4d" and Supplementary Figs. 10–14 (the same frequency columns). `Nature-Communications-2022-PMC9715945-10.1038--s41467-022-35074-y-glucose-capsule-frequencies.csv` transcribes them.
 
 - Fig. 4 caption: "Capsule in situ performance in a porcine model." Panel b: "IGL and BGL monitoring after delivering a 360 mL of 60 mM glucose saline dosage (t = 30 min) in 3 independent in situ experiments (i–iii)."
 - Methods: "Data obtained from the device was recorded every 5 s."
-- Results: "The signals were converted to the real-time intestinal glucose level (IGL) using the calibration obtained from Fig. 3i."
 - Data availability: "All data generated that supports the findings of this study are available in the source data file provided with the manuscript."
-- Discussion: "Here, the higher-frequency noise is eliminated, without compromising the underlying concentration data." The word "simulate" is used only for the set-up ("fed with saline solutions with glucose to simulate food consumption").
+- The word "simulate" is used only for the set-up ("fed with saline solutions with glucose to simulate food consumption").
 
 ## Finding
 
@@ -39,16 +38,16 @@ f   = round(7000000 + 200000 * u(721:1080)) / 98000;     % kHz, printed to 5 dec
 igl = (round(f * 1e5) / 1e5 - 74.645) / 1.952;           % mM, printed to 5 decimals
 ```
 
-- **Blocks.** 25 blocks cover 4,966 frequency cells (table below). Within a block the draws are consecutive, one per cell. Rounding is half-up, as in MATLAB.
-- **Distribution.** Each block is uniform: frequencies span `B/G` kHz (2.04 in Fig. 4c, 2.13 in Fig. 4d, 2.05 in Fig. 4b b-iii), sd is within 4% of width/√12 in blocks of 100 or more cells, and lag-1 autocorrelation is near 0 (observation 5).
+- **Blocks.** 26 blocks cover 4,974 frequency cells (table below). Within a block the draws are consecutive, one per cell. Rounding is half-up, as in MATLAB.
+- **Distribution.** Each block is uniform over `B/G` kHz (2.04 in Fig. 4c), with sd near width/√12 and no autocorrelation (observation 5).
 - **Counts.** The frequency is an integer count over a constant: G = 896 (Fig. 4b b-i), 937.7 (b-ii), 97,500 (b-iii), 98,000 (Fig. 4c) and 93,800 (Fig. 4d). In Fig. 4b b-i and b-ii every printed value, including those in the unreproduced stretches, is a multiple of 1/G (observation 3).
-- **Stream positions.** The blocks use draws 0 to 14,976 of one stream, in no fixed order, and reuse them: draws 720–819 give Fig. 4b b-ii rows 1302–1401 and the first 100 rows of Fig. 4c; draws 384–900 feed three blocks of Fig. 4d, whose last rows (3780–3962) cycle through draws 860–896 (observation 6).
-- **Derived column.** "IGL (mM)" = (printed frequency − f0)/k, with f0 = 69.97 and k = 1.96 (Fig. 4b), and f0 = 74.645 (Fig. 4c) or 74.64 (Fig. 4d) with k = 1.952. It uses the **rounded** frequency: with the unrounded one only 4,312 of the 4,966 cells equal it (observation 10). With the rounded one 4,953 do.
+- **Stream positions.** The blocks use draws 0 to 14,976 of one stream, in no fixed order, and reuse them (section below).
+- **Derived column.** "IGL (mM)" = (printed frequency − f0)/k, with f0 = 69.97 and k = 1.96 (Fig. 4b), and f0 = 74.645 (Fig. 4c) or 74.64 (Fig. 4d) with k = 1.952. It uses the **rounded** frequency (4,961 cells equal; 4,320 with the unrounded one, observation 10).
 
 Run `python replay.py`; it writes `compare.csv` and ends with:
 
 ```
-9919 of 9919 claimed cells reproduced exactly (4966 frequency cells in 25 blocks, 4953 derived IGL cells; 13 further IGL cells in the same rows are not claimed).
+9935 of 9935 claimed cells reproduced exactly (4974 frequency cells in 26 blocks, 4961 derived IGL cells; 13 further IGL cells in the same rows are not claimed).
 ```
 
 
@@ -84,11 +83,22 @@ First and last row of each block, generated values rounded as printed (all rows 
 <tr><td>S23</td><td>4d: Freq (kHz)</td><td>3922–3924</td><td>75.02012</td><td>75.02012</td><td>74.79178</td><td>74.79178</td></tr>
 <tr><td>S24</td><td>4d: Freq (kHz)</td><td>3925–3961</td><td>76.06246</td><td>76.06246</td><td>75.81618</td><td>75.81618</td></tr>
 <tr><td>S25</td><td>4d: Freq (kHz)</td><td>3962–3962</td><td>76.13372</td><td>76.13372</td><td>76.13372</td><td>76.13372</td></tr>
+<tr><td>S26</td><td>4b: b-i Freq (KHz)</td><td>1323–1330</td><td>116.04018</td><td>116.04018</td><td>112.60268</td><td>112.60268</td></tr>
 </table>
+
+## How the blocks were placed (`python block_structure.py`)
+
+- **Noise.** Point-to-point noise is 0.56–1.08 kHz inside blocks and 0.01–0.20 kHz between them. The paper credits the gut: "significantly less noise during the raising and lowering steps".
+- **Edges in time.** First blocks end at 30 min, the first dose; the Fig. 4c middle block at 150.00 min, the second dose; the Fig. 4d plateau at 124.5 min (saline at 120 min). Other plateaus start at times the text does not name.
+- **Edges in value.** A block fills the band A/G to (A+B)/G, A round. In Fig. 4c each curve leaves the top of one band and ends at the bottom of the next within 0.002–0.020 kHz at all four edges, though A moves bands in about 1 kHz steps (Fig. 4d: 0.08 and 0.18 at two edges, 3–5 at two; Fig. 4b: 0.1–4.1).
+- **Fig. 4d curves.** The rise ends with 24 cells repeating an earlier stretch plus 2.00000 kHz, then 99.0, 99.2, … 103.0 (one 101.4 for 102.4), then jumps 6.6 kHz to S16. The fall ends in 8-cell pieces repeated every 28 rows.
+- **Copies.** S17 is S15's rows 177–358; S18–S25 repeat its rows 322–358; S08 is S06's rows 1093–1134.
+- **Overwrite.** S26 and S04 share A, B and row-to-draw offset: one 100-row block (rows 1323–1422) with S03 pasted over its middle.
+- **Draws.** The blocks use 10 separate stretches of the stream. S11 continues S12's draws; S10 lies inside S13; S13 and S14 share one offset (draw = row + 818).
 
 ## Figure 4 compared with the source data
 
-Fig. 4 is vector graphics. `make_overlays.py` reads its plotted points, converts them with the figure's own ticks and pairs them, in order, with sheet rows.
+`make_overlays.py` reads Fig. 4's vector points, converts them with the figure's own ticks and pairs them in order with sheet rows.
 
 | panel | plotted points | sheet rows | equal to a sheet value (±0.05 kHz) |
 |---|---|---|---|
@@ -96,10 +106,10 @@ Fig. 4 is vector graphics. `make_overlays.py` reads its plotted points, converts
 | 4d | 2,035 | 3,961 | 1,791 (88%) |
 | 4b-i, ii, iii | 1,311; 1,310; 1,362 | 1,420; 1,399; 1,382 | 59%, 51%, 35% |
 
-- **Fig. 4c and 4d plot these values**, generated plateaus included (some rows undrawn). Fig. 4d's 100–120 min plateau sits 0.08 kHz high; 26 points off by over 0.1 kHz lie at PDF path splits.
-- **Fig. 4b plots another version.** Both plateaus match point for point, but the final one comes 132, 133 and 80 rows earlier: the sheet's rise is 7–11 min longer (shift growing along it, b-i: +77, +113, +119, +132).
+- **Fig. 4c and 4d plot these values**, plateaus included; Fig. 4d's 100–120 min plateau sits 0.08 kHz high.
+- **Fig. 4b plots another version.** Both plateaus match point for point, but the final one comes 132, 133 and 80 rows earlier: the sheet's rise is 7–11 min longer (the shift grows along it).
 - **b-iii level.** Its final plateau is drawn 1.85 kHz above the sheet from row 982; at row 981 the sheet's IGL offset drops from 69.97 to 67.97 (observation 2). b-ii's is 0.25 kHz lower.
-- **Time.** Fig. 4b starts at 1.7–2.7 min, points 4.65–4.68 s apart (sheet: 0 min, 5 s).
+- **Time.** Fig. 4b starts at 1.7–2.7 min, points 4.65–4.68 s apart.
 - **IGL axes** do not follow the calibration: Fig. 4d's (2.27 kHz/mM, stated 1.952) reads about 15 mM on the plateau; the IGL column has 17.0–18.1, the text "approximately to 16 mM".
 
 ## Figure overlays
@@ -121,39 +131,42 @@ Fig. 4 of De la Paz et al. 2022 (CC BY 4.0), with the source-data values drawn o
 ![Fig. 4c and 4d: published minus source data for every plotted point](overlays/figure_4cd_residuals.png)
 Fig. 4c and 4d: published value minus the paired source-data value for each plotted point.
 
+![Each series with its generated blocks in colour](overlays/block_map.png)
+Each Fig. 4 frequency series of the source data: generated blocks in colour, the rows between them in black (`block_structure.py`).
+
 ## Supporting observations (`python checks.py`)
 
 1. All five series have a 5 s step, matching "recorded every 5 s".
-2. IGL is a fixed line of the printed frequency in 1,420 of 1,420 (b-i), 1,391 of 1,399 (b-ii), 3,238 of 3,240 (Fig. 4c) and 3,957 of 3,961 (Fig. 4d) rows; in Fig. 4b b-iii f0 = 69.97 holds for rows 3–980 and f0 = 67.97 for rows 981–1380 (400 rows).
+2. IGL is a fixed line of the printed frequency in all but 0–8 rows per series; in Fig. 4b b-iii f0 is 69.97 for rows 3–980 and 67.97 for rows 981–1380.
 3. Fig. 4b b-i: 1,420 of 1,420 values lie within 0.005 counts of a multiple of 1/896 kHz; b-ii: 1,399 of 1,399 for 1/937.7 kHz (chance about 1%).
-4. Reproduced blocks hold 4,966 of 11,402 frequency cells. The first block of each series is t = 0 to 30 min. In Fig. 4c the blocks are t = 0–29.9, 92.5–149.9 and 204.2–269.9 min; the text puts the doses at t = 30 and 150 min.
-5. Block sd is within 4% of width/√12 in blocks of 100 or more cells (0.585 vs 0.583 in Fig. 4c S12, 0.586 vs 0.589 in S13); lag-1 autocorrelations are −0.13 to +0.09 in blocks of 40 or more cells (the repeated 37-value cycle of Fig. 4d gives +0.33).
+4. Reproduced blocks hold 4,974 of 11,402 frequency cells; each block's rows and times, and the runs between blocks, are listed.
+5. Block sd is within 4% of width/√12 in blocks of 100 or more cells; lag-1 autocorrelations are −0.13 to +0.09 in blocks of 40 or more cells (+0.33 in the repeated Fig. 4d cycle).
 6. Fig. 4d rows 3817–3853 equal rows 3780–3816 cell for cell (37 of 37); rows 3780–3962 hold 37 distinct values in 183 rows.
 7. Supplementary Figs. 10–14, column B, equal the Fig. 4 frequency columns cell for cell (1,420, 1,399, 1,382, 3,240, 3,961 values).
-8. From the published values: Fig. 4c mean IGL 5.16 mM and 12.49 mM on the two plateaus (text: "plateaued at 6 mM", "to 12 mM"); Fig. 4b mean IGL after t = 90 min 21.68, 20.32 and 20.30 mM (text: "a plateau of 20–22 mM"). Fig. 4c has 520 negative IGL values (minimum −1.64 mM; baseline mean −1.15 mM).
+8. Fig. 4c plateau means are 5.16 and 12.49 mM (text: "plateaued at 6 mM", "to 12 mM"); Fig. 4b after 90 min, 20.3–21.7 mM (text: "a plateau of 20–22 mM"). Fig. 4c has 520 negative IGL values.
 9. All 4,241 cells of Fig. 4b–d that the automatic kit lists lie inside the blocks of `replay.py`.
-10. IGL from the unrounded generated frequency equals the printed IGL in 4,312 of 4,966 cells; from the printed frequency, 4,953.
+10. IGL from the unrounded generated frequency equals the printed IGL in 4,320 of 4,974 cells; from the printed frequency, 4,961.
 11. The IGL cells that differ from the calibration are listed.
 
 ## Not explained
 
-- **Rising and falling stretches.** 6,436 frequency cells: Fig. 4b b-i rows 363–1133 (771) and 1323–1330 (8), b-ii 364–1086 (723), b-iii 364–978 (615), Fig. 4c 362–1111 (750) and 1802–2451 (650), Fig. 4d 363–1180 (818) and 1497–3597 (2,101). They are almost monotone (Fig. 4d rows 1497–3597 fall) with irregular steps, and the recipe above does not reproduce them. `rngdetect screen` (ordered, sorted and trend matchers, CPU, no deep search) on the 13 runs of 8 or more cells found no hit (`screen/`).
+- **Rising and falling stretches.** 6,428 frequency cells in 7 runs (observation 4), almost monotone, not reproduced by the recipe above. `rngdetect screen` (ordered, sorted, trend; no deep search) on the 13 runs of 8 or more cells (before S26 was found) found no hit (`screen/`).
 - **Thirteen IGL cells inside blocks.** Fig. 4b b-ii S1203 (20.71 printed to two decimals; the same two-decimal pattern appears at S483 and S963, rows not in a block) and S1397–S1401; Fig. 4b b-iii U1381–U1384; Fig. 4c C1315, Fig. 4d C1272 and C1363 (1e-5 away).
 - **Offset in b-iii.** The change of f0 from 69.97 to 67.97 at row 981.
 - **Filtered columns** (high-pass in Supplementary Figs. 10–14, low-pass in Supplementary Fig. 15) were not tested.
-- The blood-glucose columns (7 to 17 values each) gave no finding in the original screen.
+- Blood-glucose columns (7 to 17 values each): no screen finding.
 - A, B and G were fitted; the evidence is that they are round and every cell of every block fits.
 
 ## Open checks
 
-- Whether raw recordings or an earlier version of Fig. 4 (thesis, preprint) exist and differ; none was searched.
-- Whether the rising stretches follow a construction (sorted, cumulative or smoothed draws) that the screen does not cover.
+- Whether raw recordings or earlier versions of Fig. 4 exist (not searched).
+- Whether the curves between blocks are recordings or constructed; Fig. 4d's holds copied and typed stretches.
 - Which Fig. 4b version, figure or sheet, came from the device.
 
 ## Technical notes
 
 - MATLAB's `rand` doubles equal `numpy.random.RandomState(5489).random_sample()`; Octave loads that state from `mt19937_seed5489_state.txt`. N is `floor(A + B·u + 0.5)`.
-- A plain line `a + b·u` fits the Fig. 4c and 4d blocks only to about 1e-5 (the kit's README); the integer count makes every cell exact.
+- A plain line `a + b·u` fits the Fig. 4c and 4d blocks only to about 1e-5; the integer count fits exactly.
 
 ## Status
 
@@ -229,10 +242,11 @@ cover the rest of the reproduction.
 |---|---|
 | `README.md` | this file |
 | `Nature-Communications-2022-PMC9715945-10.1038--s41467-022-35074-y-glucose-capsule-frequencies.csv` | published values of Fig. 4b–d and Supplementary Figs. 10–14, transcribed cell by cell |
-| `replay.py` | NumPy replay of the 25 blocks; writes `compare.csv`; exits non-zero on any mismatch |
+| `replay.py` | NumPy replay of the 26 blocks; writes `compare.csv`; exits non-zero on any mismatch |
 | `replay.m`, `mt19937_seed5489_state.txt` | the same in MATLAB / GNU Octave |
 | `checks.py` | checks that need no generator (run after `replay.py`); writes `screen/uncovered_runs.csv` |
 | `compare.csv` | published, generated and diff for every reproduced cell |
+| `block_structure.py` | noise, edges, copies and draws of the blocks; draws `overlays/block_map.png` |
 | `make_overlays.py` | compares Fig. 4 in the PDF (in `sources/`) with the sheet; draws `overlays/` |
 | `figure_comparison.csv` | each plotted point of Fig. 4b–d and its paired sheet row |
 | `screen/` | the unreproduced runs as CSV and the `rngdetect screen` output on them |
@@ -245,6 +259,7 @@ cover the rest of the reproduction.
 pip install -r requirements.txt
 python replay.py
 python checks.py
+python block_structure.py
 python make_overlays.py
 octave --no-gui --quiet replay.m
 cd rngdetect_replay_kit && python replay.py && octave --no-gui --quiet replay.m
