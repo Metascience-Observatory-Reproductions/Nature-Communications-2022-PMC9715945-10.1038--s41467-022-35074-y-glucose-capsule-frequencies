@@ -104,7 +104,7 @@ Fig. 4 is vector graphics. `make_overlays.py` reads its plotted points, converts
 
 ## Figure overlays
 
-Top: the panel as published. Bottom: the same panel with the source-data frequency column drawn in red on the figure's own ticks.
+Top: the panel as published. Bottom: the same panel with the source-data frequency column drawn in blue on the figure's own ticks.
 
 ![Fig. 4b: published, and with the source data drawn on top](overlays/figure_4b_overlay.png)
 Fig. 4 of De la Paz et al. 2022 (CC BY 4.0), with the source-data values drawn on top.

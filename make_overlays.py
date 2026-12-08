@@ -219,9 +219,9 @@ def main():
                     P = PANELS[n]
                     xs = lin(0, P["x"][0], P["x"][2], P["x"][1])(R[n]["t"])
                     ys = lin(P["y"][1], P["y"][0], P["y"][3], P["y"][2])(R[n]["f"])
-                    ax.plot(xs, ys, color="red", lw=0.35, alpha=0.8)
+                    ax.plot(xs, ys, color="blue", lw=0.35, alpha=0.8)
         axs[0].set_title(f"Fig. {fig_id} as published", fontsize=10)
-        axs[1].set_title(f"Fig. {fig_id} with the source-data frequency columns drawn in red "
+        axs[1].set_title(f"Fig. {fig_id} with the source-data frequency columns drawn in blue "
                          "(figure's own time and Freq. (kHz) ticks)", fontsize=10)
         fig.tight_layout()
         fig.savefig(OUT / f"figure_{fig_id}_overlay.png", dpi=110)
