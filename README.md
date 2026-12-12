@@ -2,11 +2,11 @@
 
 **Summary**
 
-- 4,974 of the 11,402 frequency values in Fig. 4b, 4c and 4d of the source data (the in situ pig recordings) are reproduced exactly by MATLAB's default stream (`rng('default')`, seed 5489, `rand`), in 26 blocks of the form `frequency = round(A + B·u)/G`. Supplementary Figs. 10–14 repeat the same columns.
+- 4,974 of the 11,402 frequency values in Fig. 4b, 4c and 4d of the source data (the in situ pig recordings) are reproduced exactly by MATLAB's default stream (`rng('default')`, seed 5489, `rand`), in 26 blocks of the form `frequency = round(A + B·u)/G`.
 - A further 4,961 "IGL (mM)" cells in the same rows equal a fixed linear calibration of the printed frequency. The blocks are the flat, noisy stretches of the curves; the 6,428 frequency cells of the rising and falling stretches are not reproduced.
 - The paper presents these columns as device recordings from a porcine model ("Data obtained from the device was recorded every 5 s") and says nothing about simulated or generated values.
-- First blocks end at the 30-min dose. Between blocks run smooth curves with 3–40 times less noise, joined to the blocks' band edges; some blocks copy or overwrite others (section below).
-- Fig. 4c and 4d in the PDF plot these values point for point. Fig. 4b plots another version: the same plateaus, but shorter rises and the b-iii final plateau 1.85 kHz higher.
+- First blocks end at the 30-min dose. Smooth curves with 3–40 times less noise join the blocks' band edges; some blocks copy or overwrite others.
+- Fig. 4c and 4d in the PDF plot these values point for point. Fig. 4b plots another version: the same plateaus, but shorter rises and the b-iii final plateau 2 kHz higher; the sheet's IGL offset shifts by 2 to keep IGL the same.
 
 ## Paper
 
@@ -38,10 +38,10 @@ f   = round(7000000 + 200000 * u(721:1080)) / 98000;     % kHz, printed to 5 dec
 igl = (round(f * 1e5) / 1e5 - 74.645) / 1.952;           % mM, printed to 5 decimals
 ```
 
-- **Blocks.** 26 blocks cover 4,974 frequency cells (table below). Within a block the draws are consecutive, one per cell. Rounding is half-up, as in MATLAB.
+- **Blocks.** 26 blocks cover 4,974 frequency cells (table below). Draws are consecutive within a block; rounding is half-up.
 - **Distribution.** Each block is uniform over `B/G` kHz (2.04 in Fig. 4c), with sd near width/√12 and no autocorrelation (observation 5).
 - **Counts.** The frequency is an integer count over a constant: G = 896 (Fig. 4b b-i), 937.7 (b-ii), 97,500 (b-iii), 98,000 (Fig. 4c) and 93,800 (Fig. 4d). In Fig. 4b b-i and b-ii every printed value, including those in the unreproduced stretches, is a multiple of 1/G (observation 3).
-- **Stream positions.** The blocks use draws 0 to 14,976 of one stream, in no fixed order, and reuse them (section below).
+- **Stream positions.** Draws 0 to 14,976 of one stream, in no fixed order, some reused.
 - **Derived column.** "IGL (mM)" = (printed frequency − f0)/k, with f0 = 69.97 and k = 1.96 (Fig. 4b), and f0 = 74.645 (Fig. 4c) or 74.64 (Fig. 4d) with k = 1.952. It uses the **rounded** frequency (4,961 cells equal; 4,320 with the unrounded one, observation 10).
 
 Run `python replay.py`; it writes `compare.csv` and ends with:
@@ -98,7 +98,7 @@ First and last row of each block, generated values rounded as printed (all rows 
 
 ## Figure 4 compared with the source data
 
-`make_overlays.py` reads Fig. 4's vector points, converts them with the figure's own ticks and pairs them in order with sheet rows.
+`make_overlays.py` reads Fig. 4's vector points on the figure's ticks and pairs them in order with sheet rows.
 
 | panel | plotted points | sheet rows | equal to a sheet value (±0.05 kHz) |
 |---|---|---|---|
@@ -107,8 +107,8 @@ First and last row of each block, generated values rounded as printed (all rows 
 | 4b-i, ii, iii | 1,311; 1,310; 1,362 | 1,420; 1,399; 1,382 | 59%, 51%, 35% |
 
 - **Fig. 4c and 4d plot these values**, plateaus included; Fig. 4d's 100–120 min plateau sits 0.08 kHz high.
-- **Fig. 4b plots another version.** Both plateaus match point for point, but the final one comes 132, 133 and 80 rows earlier: the sheet's rise is 7–11 min longer (the shift grows along it).
-- **b-iii level.** Its final plateau is drawn 1.85 kHz above the sheet from row 982; at row 981 the sheet's IGL offset drops from 69.97 to 67.97 (observation 2). b-ii's is 0.25 kHz lower.
+- **Fig. 4b plots another version.** Both plateaus match point for point; the final one comes 132, 133 and 80 points earlier (3–5 min on the figure's axis).
+- **b-iii level.** Its final plateau is drawn about 2 kHz above the sheet (means 109.82 and 107.75 kHz). At row 981 the sheet's IGL offset f0 drops by 2.00, from 69.97 to 67.97, so IGL is the same: 20.33 mM (figure) and 20.29 mM (sheet). b-ii's is 0.25 kHz lower.
 - **Time.** Fig. 4b starts at 1.7–2.7 min, points 4.65–4.68 s apart.
 - **IGL axes** do not follow the calibration: Fig. 4d's (2.27 kHz/mM, stated 1.952) reads about 15 mM on the plateau; the IGL column has 17.0–18.1, the text "approximately to 16 mM".
 
@@ -152,7 +152,7 @@ Each Fig. 4 frequency series of the source data: generated blocks in colour, the
 
 - **Rising and falling stretches.** 6,428 frequency cells in 7 runs (observation 4), almost monotone, not reproduced by the recipe above. `rngdetect screen` (ordered, sorted, trend; no deep search) on the 13 runs of 8 or more cells (before S26 was found) found no hit (`screen/`).
 - **Thirteen IGL cells inside blocks.** Fig. 4b b-ii S1203 (20.71 printed to two decimals; the same two-decimal pattern appears at S483 and S963, rows not in a block) and S1397–S1401; Fig. 4b b-iii U1381–U1384; Fig. 4c C1315, Fig. 4d C1272 and C1363 (1e-5 away).
-- **Offset in b-iii.** The change of f0 from 69.97 to 67.97 at row 981.
+- **Offset in b-iii.** Why f0 drops by 2 at row 981; it cancels the sheet's 2 kHz lower plateau (Fig. 4 section).
 - **Filtered columns** (high-pass in Supplementary Figs. 10–14, low-pass in Supplementary Fig. 15) were not tested.
 - Blood-glucose columns (7 to 17 values each): no screen finding.
 - A, B and G were fitted; the evidence is that they are round and every cell of every block fits.
