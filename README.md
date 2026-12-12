@@ -27,16 +27,47 @@ Source-data workbook `41467_2022_35074_MOESM3_ESM.xlsx`, sheets "Fig. 4b" to "Fi
 
 ## Finding
 
-Every block has the same form, with the stream indexed from the first draw (position 0):
+All 26 blocks, in the order of the draws they use (MATLAB indices, from 1):
 
 ```matlab
-rng('default');                      % Mersenne Twister, seed 5489
-u = rand(15000, 1);
-% Fig. 4c, "Frequency (kHz)", rows 2-361 (t = 0-30 min)
-f   = round(7000000 + 200000 * u(721:1080)) / 98000;     % kHz, printed to 5 decimals
-% Fig. 4c, "IGL (mM)", the same rows
-igl = (round(f * 1e5) / 1e5 - 74.645) / 1.952;           % mM, printed to 5 decimals
+rng('default');                                         % Mersenne Twister, seed 5489
+u = rand(15000, 1);                                     % one stream; blocks below in order of draw, indexed by sheet row
+b2(3:363)       = round(67000 + 3000*u(1:361))/937.7;          % Fig. 4b, "b-ii Freq (KHz)"
+d(1181:1496)    = round(10113200 + 200000*u(385:700))/93800;   % Fig. 4d, "Freq (kHz)"
+d(2:362)        = round(7000000 + 200000*u(541:901))/93800;    % Fig. 4d, "Freq (kHz)"
+d(3598:3779)    = round(7000000 + 200000*u(716:897))/93800;    % Fig. 4d, "Freq (kHz)"
+b2(1302:1401)   = round(102000 + 2000*u(721:820))/937.7;       % Fig. 4b, "b-ii Freq (KHz)"
+c(2:361)        = round(7000000 + 200000*u(721:1080))/98000;   % Fig. 4c, "Frequency (kHz)"
+d(3854:3872)    = round(7000000 + 200000*u(861:879))/93800;    % Fig. 4d, "Freq (kHz)"
+d(3780:3816)    = round(7000000 + 200000*u(861:897))/93800;    % Fig. 4d, "Freq (kHz)"
+d(3817:3853)    = round(7000000 + 200000*u(861:897))/93800;    % Fig. 4d, "Freq (kHz)"
+d(3873:3909)    = round(7000000 + 200000*u(861:897))/93800;    % Fig. 4d, "Freq (kHz)"
+d(3925:3961)    = round(7000000 + 200000*u(861:897))/93800;    % Fig. 4d, "Freq (kHz)"
+d(3910:3921)    = round(7000000 + 200000*u(886:897))/93800;    % Fig. 4d, "Freq (kHz)"
+d(3922:3924)    = round(7000000 + 200000*u(892:894))/93800;    % Fig. 4d, "Freq (kHz)"
+d(3962)         = round(7000000 + 200000*u(896))/93800;        % Fig. 4d, "Freq (kHz)"
+b3(979:1384)    = round(10400000 + 200000*u(1081:1486))/97500; % Fig. 4b, "b-iii Freq (KHz)"
+c(1112:1801)    = round(8200000 + 200000*u(1931:2620))/98000;  % Fig. 4c, "Frequency (kHz)"
+b3(3:363)       = round(7200000 + 200000*u(2161:2521))/97500;  % Fig. 4b, "b-iii Freq (KHz)"
+c(2452:3241)    = round(9600000 + 200000*u(3271:4060))/98000;  % Fig. 4c, "Frequency (kHz)"
+b1(1134:1322)   = round(102000 - 2000*u(9850:10038))/896;      % Fig. 4b, "b-i Freq (KHz)"
+b1(1323:1330)   = round(104000 - 4000*u(10971:10978))/896;     % Fig. 4b, "b-i Freq (KHz)"
+b1(1381:1422)   = round(104000 - 4000*u(11029:11070))/896;     % Fig. 4b, "b-i Freq (KHz)"
+b2(1087:1211)   = round(104000 - 2000*u(12899:13023))/937.7;   % Fig. 4b, "b-ii Freq (KHz)"
+b2(1260:1301)   = round(104000 - 2000*u(12905:12946))/937.7;   % Fig. 4b, "b-ii Freq (KHz)"
+b2(1212:1259)   = round(104000 - 2000*u(13140:13187))/937.7;   % Fig. 4b, "b-ii Freq (KHz)"
+b1(3:362)       = round(70000 - 4000*u(14159:14518))/896;      % Fig. 4b, "b-i Freq (KHz)"
+b1(1331:1380)   = round(100000 + 2000*u(14928:14977))/896;     % Fig. 4b, "b-i Freq (KHz)"
+r5 = @(x) round(x*1e5)/1e5;                             % frequency as printed, 5 decimals
+igl1 = (r5(b1) - 69.97)/1.96;                           % Fig. 4b, "b-i IGL (mM)"
+igl2 = (r5(b2) - 69.97)/1.96;                           % Fig. 4b, "b-ii IGL (mM)"
+igl3 = (r5(b3) - 69.97)/1.96;                           % Fig. 4b, "b-iii IGL (mM)", rows up to 980
+igl3(981:end) = (r5(b3(981:end)) - 67.97)/1.96;         % Fig. 4b, "b-iii IGL (mM)", rows from 981
+iglc = (r5(c) - 74.645)/1.952;                          % Fig. 4c, "IGL (mM)"
+igld = (r5(d) - 74.64)/1.952;                           % Fig. 4d, "IGL (mM)"
 ```
+
+Note there are overlapping regions of the `rand(15000, 1)` sequence that are used more than once.
 
 - **Blocks.** 26 blocks cover 4,974 frequency cells (table below). Draws are consecutive within a block; rounding is half-up.
 - **Distribution.** Each block is uniform over `B/G` kHz (2.04 in Fig. 4c), with sd near width/√12 and no autocorrelation (observation 5).
